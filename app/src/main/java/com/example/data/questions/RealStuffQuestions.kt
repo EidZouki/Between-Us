@@ -1,0 +1,78 @@
+package com.example.data.questions
+
+import com.example.model.AnswerType
+import com.example.model.GameMode
+import com.example.model.GameQuestion
+
+val realStuffQuestions: List<GameQuestion> = listOf(
+    // Level 1 — Light (21 questions)
+    GameQuestion("rs_01", GameMode.REAL_STUFF, "Light", 1, 1, text = "What moment this week made you genuinely proud of yourself?", answerType = AnswerType.TEXT, points = 0),
+    GameQuestion("rs_02", GameMode.REAL_STUFF, "Light", 1, 1, text = "What tiny thing I do always brings a smile to your face?", answerType = AnswerType.TEXT, points = 0),
+    GameQuestion("rs_03", GameMode.REAL_STUFF, "Light", 1, 1, text = "What was the best surprise you ever experienced in your life?", answerType = AnswerType.TEXT, points = 0),
+    GameQuestion("rs_04", GameMode.REAL_STUFF, "Light", 1, 1, text = "What song feels like the soundtrack to our relationship right now?", answerType = AnswerType.TEXT, points = 0),
+    GameQuestion("rs_05", GameMode.REAL_STUFF, "Light", 1, 1, text = "What is a small habit of mine that you secretly find adorable?", answerType = AnswerType.TEXT, points = 0),
+    GameQuestion("rs_06", GameMode.REAL_STUFF, "Light", 1, 1, text = "What is the funniest misunderstanding or inside joke we share?", answerType = AnswerType.TEXT, points = 0),
+    GameQuestion("rs_07", GameMode.REAL_STUFF, "Light", 1, 1, text = "When was the last time you laughed until your stomach hurt?", answerType = AnswerType.TEXT, points = 0),
+    GameQuestion("rs_08", GameMode.REAL_STUFF, "Light", 1, 1, text = "What everyday ritual makes your mornings noticeably better?", answerType = AnswerType.TEXT, points = 0),
+    GameQuestion("rs_09", GameMode.REAL_STUFF, "Light", 1, 1, text = "What is something new you discovered about yourself this year?", answerType = AnswerType.TEXT, points = 0),
+    GameQuestion("rs_10", GameMode.REAL_STUFF, "Light", 1, 1, text = "What movie scene or book line stayed with you for years?", answerType = AnswerType.TEXT, points = 0),
+    GameQuestion("rs_11", GameMode.REAL_STUFF, "Light", 1, 1, text = "What kind of compliment from me lands the deepest?", answerType = AnswerType.TEXT, points = 0),
+    GameQuestion("rs_12", GameMode.REAL_STUFF, "Light", 1, 1, text = "If we could teleport to any restaurant tonight, where would we eat?", answerType = AnswerType.TEXT, points = 0),
+    GameQuestion("rs_13", GameMode.REAL_STUFF, "Light", 1, 1, text = "What quality of yours do your friends appreciate most?", answerType = AnswerType.TEXT, points = 0),
+    GameQuestion("rs_14", GameMode.REAL_STUFF, "Light", 1, 1, text = "What simple pleasure makes an ordinary Tuesday feel special?", answerType = AnswerType.TEXT, points = 0),
+    GameQuestion("rs_15", GameMode.REAL_STUFF, "Light", 1, 1, text = "What is one thing I introduced you to that you now love?", answerType = AnswerType.TEXT, points = 0),
+    GameQuestion("rs_16", GameMode.REAL_STUFF, "Light", 1, 1, text = "What childhood tradition would you love to keep alive?", answerType = AnswerType.TEXT, points = 0),
+    GameQuestion("rs_17", GameMode.REAL_STUFF, "Light", 1, 1, text = "What is a small win you haven't celebrated enough yet?", answerType = AnswerType.TEXT, points = 0),
+    GameQuestion("rs_18", GameMode.REAL_STUFF, "Light", 1, 1, text = "What makes our video calls feel effortless compared to talking to anyone else?", answerType = AnswerType.TEXT, points = 0),
+    GameQuestion("rs_19", GameMode.REAL_STUFF, "Light", 1, 1, text = "What place in your city do you wish you could show me in person tomorrow?", answerType = AnswerType.TEXT, points = 0),
+    GameQuestion("rs_20", GameMode.REAL_STUFF, "Light", 1, 1, text = "What is one thing you are looking forward to next month?", answerType = AnswerType.TEXT, points = 0),
+    GameQuestion("rs_21", GameMode.REAL_STUFF, "Light", 1, 1, text = "What photo on your phone brings back the warmest memory?", answerType = AnswerType.TEXT, points = 0),
+
+    // Level 2 — Meaningful (22 questions)
+    GameQuestion("rs_22", GameMode.REAL_STUFF, "Meaningful", 2, 2, text = "When did you first realize I was becoming truly important to you?", answerType = AnswerType.TEXT, points = 0),
+    GameQuestion("rs_23", GameMode.REAL_STUFF, "Meaningful", 2, 2, text = "What is something about you that you wish I understood even better?", answerType = AnswerType.TEXT, points = 0),
+    GameQuestion("rs_24", GameMode.REAL_STUFF, "Meaningful", 2, 2, text = "When do you feel most loved and seen by me?", answerType = AnswerType.TEXT, points = 0),
+    GameQuestion("rs_25", GameMode.REAL_STUFF, "Meaningful", 2, 2, text = "What is one thing we could improve in how we communicate across distance?", answerType = AnswerType.TEXT, points = 0),
+    GameQuestion("rs_26", GameMode.REAL_STUFF, "Meaningful", 2, 2, text = "What memory of us do you revisit whenever you miss me most?", answerType = AnswerType.TEXT, points = 0),
+    GameQuestion("rs_27", GameMode.REAL_STUFF, "Meaningful", 2, 2, text = "What does emotional security look and feel like to you?", answerType = AnswerType.TEXT, points = 0),
+    GameQuestion("rs_28", GameMode.REAL_STUFF, "Meaningful", 2, 2, text = "How have you grown as a person since we started our relationship?", answerType = AnswerType.TEXT, points = 0),
+    GameQuestion("rs_29", GameMode.REAL_STUFF, "Meaningful", 2, 2, text = "What is the best way for me to support you when you are overwhelmed?", answerType = AnswerType.TEXT, points = 0),
+    GameQuestion("rs_30", GameMode.REAL_STUFF, "Meaningful", 2, 2, text = "What moment between us made you feel closer than ever despite the miles?", answerType = AnswerType.TEXT, points = 0),
+    GameQuestion("rs_31", GameMode.REAL_STUFF, "Meaningful", 2, 2, text = "What do you admire most about how we handle challenges together?", answerType = AnswerType.TEXT, points = 0),
+    GameQuestion("rs_32", GameMode.REAL_STUFF, "Meaningful", 2, 2, text = "What part of long distance is harder than you usually admit?", answerType = AnswerType.TEXT, points = 0),
+    GameQuestion("rs_33", GameMode.REAL_STUFF, "Meaningful", 2, 2, text = "What makes you feel most appreciated after a long, exhausting day?", answerType = AnswerType.TEXT, points = 0),
+    GameQuestion("rs_34", GameMode.REAL_STUFF, "Meaningful", 2, 2, text = "What quality in me brings out the best version of you?", answerType = AnswerType.TEXT, points = 0),
+    GameQuestion("rs_35", GameMode.REAL_STUFF, "Meaningful", 2, 2, text = "How has your definition of love changed over the years?", answerType = AnswerType.TEXT, points = 0),
+    GameQuestion("rs_36", GameMode.REAL_STUFF, "Meaningful", 2, 2, text = "What conversation of ours do you still think about fondly?", answerType = AnswerType.TEXT, points = 0),
+    GameQuestion("rs_37", GameMode.REAL_STUFF, "Meaningful", 2, 2, text = "When we disagree, what helps you feel heard and calm again?", answerType = AnswerType.TEXT, points = 0),
+    GameQuestion("rs_38", GameMode.REAL_STUFF, "Meaningful", 2, 2, text = "What is one expectation about relationships you had to unlearn?", answerType = AnswerType.TEXT, points = 0),
+    GameQuestion("rs_39", GameMode.REAL_STUFF, "Meaningful", 2, 2, text = "What is something you thank me for silently that you rarely say out loud?", answerType = AnswerType.TEXT, points = 0),
+    GameQuestion("rs_40", GameMode.REAL_STUFF, "Meaningful", 2, 2, text = "What kind of reassurance means the world to you on lonely evenings?", answerType = AnswerType.TEXT, points = 0),
+    GameQuestion("rs_41", GameMode.REAL_STUFF, "Meaningful", 2, 2, text = "What value do you hope always defines our partnership?", answerType = AnswerType.TEXT, points = 0),
+    GameQuestion("rs_42", GameMode.REAL_STUFF, "Meaningful", 2, 2, text = "What did you learn about trust from our time apart?", answerType = AnswerType.TEXT, points = 0),
+    GameQuestion("rs_43", GameMode.REAL_STUFF, "Meaningful", 2, 2, text = "What makes you feel most excited about our journey?", answerType = AnswerType.TEXT, points = 0),
+
+    // Level 3 — Deep (22 questions - optional/skippable without penalty)
+    GameQuestion("rs_44", GameMode.REAL_STUFF, "Deep", 3, 3, text = "What is something you have never quite found the right moment to tell me?", answerType = AnswerType.TEXT, points = 0),
+    GameQuestion("rs_45", GameMode.REAL_STUFF, "Deep", 3, 3, text = "What is your biggest unspoken fear about the future?", answerType = AnswerType.TEXT, points = 0),
+    GameQuestion("rs_46", GameMode.REAL_STUFF, "Deep", 3, 3, text = "What part of your personality do you think most people misunderstand?", answerType = AnswerType.TEXT, points = 0),
+    GameQuestion("rs_47", GameMode.REAL_STUFF, "Deep", 3, 3, text = "What is one thing you hope never changes between us?", answerType = AnswerType.TEXT, points = 0),
+    GameQuestion("rs_48", GameMode.REAL_STUFF, "Deep", 3, 3, text = "What past wound still occasionally shapes how you protect your heart?", answerType = AnswerType.TEXT, points = 0),
+    GameQuestion("rs_49", GameMode.REAL_STUFF, "Deep", 3, 3, text = "When do you feel most vulnerable with me, and what helps you open up?", answerType = AnswerType.TEXT, points = 0),
+    GameQuestion("rs_50", GameMode.REAL_STUFF, "Deep", 3, 3, text = "What are you still learning to forgive yourself for?", answerType = AnswerType.TEXT, points = 0),
+    GameQuestion("rs_51", GameMode.REAL_STUFF, "Deep", 3, 3, text = "What moment in your life changed your priorities forever?", answerType = AnswerType.TEXT, points = 0),
+    GameQuestion("rs_52", GameMode.REAL_STUFF, "Deep", 3, 3, text = "If you could tell your younger self one comforting truth, what would it be?", answerType = AnswerType.TEXT, points = 0),
+    GameQuestion("rs_53", GameMode.REAL_STUFF, "Deep", 3, 3, text = "What does 'home' mean to you beyond a physical address?", answerType = AnswerType.TEXT, points = 0),
+    GameQuestion("rs_54", GameMode.REAL_STUFF, "Deep", 3, 3, text = "What insecurity do you carry quietly that you wish would fade away?", answerType = AnswerType.TEXT, points = 0),
+    GameQuestion("rs_55", GameMode.REAL_STUFF, "Deep", 3, 3, text = "How do you recognize when you are truly at peace?", answerType = AnswerType.TEXT, points = 0),
+    GameQuestion("rs_56", GameMode.REAL_STUFF, "Deep", 3, 3, text = "What kind of legacy or impact do you want your life to leave behind?", answerType = AnswerType.TEXT, points = 0),
+    GameQuestion("rs_57", GameMode.REAL_STUFF, "Deep", 3, 3, text = "What sacrifice feels worth making for the life you want with me?", answerType = AnswerType.TEXT, points = 0),
+    GameQuestion("rs_58", GameMode.REAL_STUFF, "Deep", 3, 3, text = "What emotion is hardest for you to put into words?", answerType = AnswerType.TEXT, points = 0),
+    GameQuestion("rs_59", GameMode.REAL_STUFF, "Deep", 3, 3, text = "What pattern from your upbringing do you consciously choose to break or keep?", answerType = AnswerType.TEXT, points = 0),
+    GameQuestion("rs_60", GameMode.REAL_STUFF, "Deep", 3, 3, text = "When was a time I comforted you without even realizing how much you needed it?", answerType = AnswerType.TEXT, points = 0),
+    GameQuestion("rs_61", GameMode.REAL_STUFF, "Deep", 3, 3, text = "What truth about yourself took you the longest to accept?", answerType = AnswerType.TEXT, points = 0),
+    GameQuestion("rs_62", GameMode.REAL_STUFF, "Deep", 3, 3, text = "What makes you feel deeply understood without needing to explain everything?", answerType = AnswerType.TEXT, points = 0),
+    GameQuestion("rs_63", GameMode.REAL_STUFF, "Deep", 3, 3, text = "If we look back on this long-distance season ten years from now, what will you be proudest of?", answerType = AnswerType.TEXT, points = 0),
+    GameQuestion("rs_64", GameMode.REAL_STUFF, "Deep", 3, 3, text = "What promise to each other matters most to you right now?", answerType = AnswerType.TEXT, points = 0),
+    GameQuestion("rs_65", GameMode.REAL_STUFF, "Deep", 3, 3, text = "What do you want to make sure we never take for granted once we live in the same place?", answerType = AnswerType.TEXT, points = 0)
+)

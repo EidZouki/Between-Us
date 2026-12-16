@@ -1,0 +1,230 @@
+{
+  "entities": {
+    "UserProfile": {
+      "title": "UserProfile",
+      "description": "Authenticated player profile, avatar preference, and aggregate statistics.",
+      "type": "object",
+      "properties": {
+        "userId": { "type": "string" },
+        "displayName": { "type": "string" },
+        "avatarId": { "type": "string" },
+        "partnerNickname": { "type": "string" },
+        "coupleId": { "type": "string" },
+        "lastRoomId": { "type": "string" },
+        "totalGamesPlayed": { "type": "integer" },
+        "totalSparks": { "type": "integer" },
+        "soundEnabled": { "type": "boolean" },
+        "animationsEnabled": { "type": "boolean" },
+        "silentMode": { "type": "boolean" },
+        "notificationsOptIn": { "type": "boolean" },
+        "createdAt": { "type": "string", "format": "date-time", "description": "Server timestamp" },
+        "updatedAt": { "type": "string", "format": "date-time", "description": "Server timestamp" }
+      },
+      "required": ["userId", "displayName", "avatarId", "totalGamesPlayed", "totalSparks", "createdAt", "updatedAt"]
+    },
+    "GameRoom": {
+      "title": "GameRoom",
+      "description": "Real-time two-player multiplayer room keyed by 6-character alphanumeric room code.",
+      "type": "object",
+      "properties": {
+        "code": { "type": "string" },
+        "hostId": { "type": "string" },
+        "playerIds": { "type": "array" },
+        "status": { "type": "string", "enum": ["LOBBY", "READY", "PLAYING", "PAUSED", "GAME_COMPLETED"] },
+        "selectedMode": { "type": "string", "enum": ["MIND_READER", "REAL_STUFF", "PICK_YOUR_PERSON", "LITTLE_ADVENTURES", "NEXT_CHAPTER", "MIXED"] },
+        "mood": { "type": "string", "enum": ["PLAYFUL", "BALANCED", "HEART_TO_HEART"] },
+        "totalRounds": { "type": "integer" },
+        "currentRoundNumber": { "type": "integer" },
+        "currentRoundId": { "type": "string" },
+        "questionIds": { "type": "array" },
+        "coupleId": { "type": "string" },
+        "totalSparks": { "type": "integer" },
+        "matchesCount": { "type": "integer" },
+        "challengesCompleted": { "type": "integer" },
+        "memoriesSavedCount": { "type": "integer" },
+        "expiresAtEpochMs": { "type": "integer" },
+        "createdAt": { "type": "string", "format": "date-time", "description": "Server timestamp" },
+        "updatedAt": { "type": "string", "format": "date-time", "description": "Server timestamp" }
+      },
+      "required": ["code", "hostId", "playerIds", "status", "selectedMode", "mood", "totalRounds", "currentRoundNumber", "questionIds", "expiresAtEpochMs", "createdAt", "updatedAt"]
+    },
+    "RoomPlayer": {
+      "title": "RoomPlayer",
+      "description": "Player presence, readiness, and sparks state within a room.",
+      "type": "object",
+      "properties": {
+        "userId": { "type": "string" },
+        "displayName": { "type": "string" },
+        "avatarId": { "type": "string" },
+        "ready": { "type": "boolean" },
+        "connectionStatus": { "type": "string", "enum": ["CONNECTED", "RECONNECTING"] },
+        "sparks": { "type": "integer" },
+        "memberUids": { "type": "array" },
+        "createdAt": { "type": "string", "format": "date-time", "description": "Server timestamp" },
+        "updatedAt": { "type": "string", "format": "date-time", "description": "Server timestamp" }
+      },
+      "required": ["userId", "displayName", "avatarId", "ready", "connectionStatus", "sparks", "memberUids", "createdAt", "updatedAt"]
+    },
+    "GameRound": {
+      "title": "GameRound",
+      "description": "Synchronized state machine for a single multiplayer round.",
+      "type": "object",
+      "properties": {
+        "roundNumber": { "type": "integer" },
+        "questionId": { "type": "string" },
+        "mode": { "type": "string" },
+        "assignedPlayerId": { "type": "string" },
+        "state": { "type": "string", "enum": ["QUESTION_DISPLAYED", "REVEAL", "ROUND_COMPLETED"] },
+        "submittedUserIds": { "type": "array" },
+        "memberUids": { "type": "array" },
+        "hostId": { "type": "string" },
+        "sparksAwarded": { "type": "integer" },
+        "match": { "type": "boolean" },
+        "mindReaderConfirmed": { "type": "boolean" },
+        "challengeCompleted": { "type": "boolean" },
+        "bonusAwarded": { "type": "boolean" },
+        "skipped": { "type": "boolean" },
+        "createdAt": { "type": "string", "format": "date-time", "description": "Server timestamp" },
+        "updatedAt": { "type": "string", "format": "date-time", "description": "Server timestamp" }
+      },
+      "required": ["roundNumber", "questionId", "mode", "assignedPlayerId", "state", "submittedUserIds", "memberUids", "hostId", "createdAt", "updatedAt"]
+    },
+    "RoundSubmission": {
+      "title": "RoundSubmission",
+      "description": "Private answer locked in by a player; unreadable by partner until round state is REVEAL.",
+      "type": "object",
+      "properties": {
+        "userId": { "type": "string" },
+        "displayName": { "type": "string" },
+        "answer": { "type": "string" },
+        "memberUids": { "type": "array" },
+        "submittedAt": { "type": "string", "format": "date-time", "description": "Server timestamp" }
+      },
+      "required": ["userId", "displayName", "answer", "memberUids", "submittedAt"]
+    },
+    "CoupleSpace": {
+      "title": "CoupleSpace",
+      "description": "Shared persistent relationship space including reunion countdown state.",
+      "type": "object",
+      "properties": {
+        "partnerIds": { "type": "array" },
+        "reunionDateEpochMs": { "type": "integer" },
+        "proposedReunionDateEpochMs": { "type": "integer" },
+        "proposedByUserId": { "type": "string" },
+        "reunionTitle": { "type": "string" },
+        "createdAt": { "type": "string", "format": "date-time", "description": "Server timestamp" },
+        "updatedAt": { "type": "string", "format": "date-time", "description": "Server timestamp" }
+      },
+      "required": ["partnerIds", "reunionDateEpochMs", "proposedReunionDateEpochMs", "proposedByUserId", "reunionTitle", "createdAt", "updatedAt"]
+    },
+    "SharedMemory": {
+      "title": "SharedMemory",
+      "description": "Saved conversation memory in Our Little Universe.",
+      "type": "object",
+      "properties": {
+        "partnerIds": { "type": "array" },
+        "authorId": { "type": "string" },
+        "questionText": { "type": "string" },
+        "mode": { "type": "string" },
+        "category": { "type": "string" },
+        "playerOneUid": { "type": "string" },
+        "playerOneName": { "type": "string" },
+        "playerOneAnswer": { "type": "string" },
+        "playerTwoUid": { "type": "string" },
+        "playerTwoName": { "type": "string" },
+        "playerTwoAnswer": { "type": "string" },
+        "personalNote": { "type": "string" },
+        "emoji": { "type": "string" },
+        "favorite": { "type": "boolean" },
+        "createdAt": { "type": "string", "format": "date-time", "description": "Server timestamp" },
+        "updatedAt": { "type": "string", "format": "date-time", "description": "Server timestamp" }
+      },
+      "required": ["partnerIds", "authorId", "questionText", "mode", "category", "favorite", "createdAt", "updatedAt"]
+    },
+    "RelationshipMilestone": {
+      "title": "RelationshipMilestone",
+      "description": "Timeline milestone in Our Story.",
+      "type": "object",
+      "properties": {
+        "partnerIds": { "type": "array" },
+        "authorId": { "type": "string" },
+        "title": { "type": "string" },
+        "dateLabel": { "type": "string" },
+        "note": { "type": "string" },
+        "milestoneType": { "type": "string" },
+        "createdAt": { "type": "string", "format": "date-time", "description": "Server timestamp" },
+        "updatedAt": { "type": "string", "format": "date-time", "description": "Server timestamp" }
+      },
+      "required": ["partnerIds", "authorId", "title", "dateLabel", "milestoneType", "createdAt", "updatedAt"]
+    },
+    "DailyQuestion": {
+      "title": "DailyQuestion",
+      "description": "Daily connection question prompt and submission tracking.",
+      "type": "object",
+      "properties": {
+        "partnerIds": { "type": "array" },
+        "dateId": { "type": "string" },
+        "questionText": { "type": "string" },
+        "submittedUserIds": { "type": "array" },
+        "createdAt": { "type": "string", "format": "date-time", "description": "Server timestamp" },
+        "updatedAt": { "type": "string", "format": "date-time", "description": "Server timestamp" }
+      },
+      "required": ["partnerIds", "dateId", "questionText", "submittedUserIds", "createdAt", "updatedAt"]
+    },
+    "DailyAnswer": {
+      "title": "DailyAnswer",
+      "description": "Private daily connection answer revealed when both partners respond.",
+      "type": "object",
+      "properties": {
+        "userId": { "type": "string" },
+        "displayName": { "type": "string" },
+        "answer": { "type": "string" },
+        "partnerIds": { "type": "array" },
+        "submittedAt": { "type": "string", "format": "date-time", "description": "Server timestamp" }
+      },
+      "required": ["userId", "displayName", "answer", "partnerIds", "submittedAt"]
+    }
+  },
+  "firestore": {
+    "/users/{userId}": {
+      "schema": { "$ref": "#/entities/UserProfile" },
+      "description": "User profile and preferences owned strictly by userId."
+    },
+    "/rooms/{roomId}": {
+      "schema": { "$ref": "#/entities/GameRoom" },
+      "description": "Real-time multiplayer room keyed by 6-character room code."
+    },
+    "/rooms/{roomId}/players/{playerId}": {
+      "schema": { "$ref": "#/entities/RoomPlayer" },
+      "description": "Player presence and readiness within a room."
+    },
+    "/rooms/{roomId}/rounds/{roundId}": {
+      "schema": { "$ref": "#/entities/GameRound" },
+      "description": "Round state machine synchronized between both players."
+    },
+    "/rooms/{roomId}/rounds/{roundId}/submissions/{submissionUserId}": {
+      "schema": { "$ref": "#/entities/RoundSubmission" },
+      "description": "Private answer locked in by each player before reveal."
+    },
+    "/couples/{coupleId}": {
+      "schema": { "$ref": "#/entities/CoupleSpace" },
+      "description": "Shared couple space and reunion countdown."
+    },
+    "/couples/{coupleId}/memories/{memoryId}": {
+      "schema": { "$ref": "#/entities/SharedMemory" },
+      "description": "Shared memory book entries in Our Little Universe."
+    },
+    "/couples/{coupleId}/milestones/{milestoneId}": {
+      "schema": { "$ref": "#/entities/RelationshipMilestone" },
+      "description": "Relationship timeline milestones in Our Story."
+    },
+    "/couples/{coupleId}/dailyQuestions/{dateId}": {
+      "schema": { "$ref": "#/entities/DailyQuestion" },
+      "description": "Daily connection question state."
+    },
+    "/couples/{coupleId}/dailyQuestions/{dateId}/answers/{answerUserId}": {
+      "schema": { "$ref": "#/entities/DailyAnswer" },
+      "description": "Private daily answer revealed once both partners respond."
+    }
+  }
+}

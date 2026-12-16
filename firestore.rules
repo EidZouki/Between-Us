@@ -1,0 +1,532 @@
+rules_version = '2';
+service cloud.firestore {
+  match /databases/{database}/documents {
+    // Global Safety Net
+    match /{document=**} {
+      allow read, write: if false;
+    }
+
+    // --- Primitive Helpers ---
+    function isSignedIn() {
+      return request.auth != null;
+    }
+
+    function incoming() {
+      return request.resource.data;
+    }
+
+    function existing() {
+      return resource.data;
+    }
+
+    function isValidId(id) {
+      return id is string && id.size() >= 1 && id.size() <= 128 && id.matches('^[a-zA-Z0-9_\\-]+$');
+    }
+
+    function isValidRoomCode(code) {
+      return code is string && code.size() == 6 && code.matches('^[A-Z0-9]{6}$');
+    }
+
+    function isValidTimestamp(ts) {
+      return ts is timestamp && ts <= request.time;
+    }
+
+    function isRoomMemberByGet(roomId) {
+      return isSignedIn() &&
+        exists(/databases/$(database)/documents/rooms/$(roomId)) &&
+        request.auth.uid in get(/databases/$(database)/documents/rooms/$(roomId)).data.playerIds;
+    }
+
+    function isCoupleMemberByGet(coupleId) {
+      return isSignedIn() &&
+        exists(/databases/$(database)/documents/couples/$(coupleId)) &&
+        request.auth.uid in get(/databases/$(database)/documents/couples/$(coupleId)).data.partnerIds;
+    }
+
+    // --- Validation Helpers ---
+    function isValidUserProfile(data) {
+      return data.userId is string && data.userId.size() >= 1 && data.userId.size() <= 128 &&
+        data.displayName is string && data.displayName.size() >= 1 && data.displayName.size() <= 40 &&
+        data.avatarId is string && data.avatarId.size() >= 1 && data.avatarId.size() <= 40 &&
+        (!('partnerNickname' in data) || (data.partnerNickname is string && data.partnerNickname.size() <= 40)) &&
+        (!('coupleId' in data) || (data.coupleId is string && data.coupleId.size() <= 260)) &&
+        (!('lastRoomId' in data) || (data.lastRoomId is string && data.lastRoomId.size() <= 20)) &&
+        data.totalGamesPlayed is int && data.totalGamesPlayed >= 0 && data.totalGamesPlayed <= 100000 &&
+        data.totalSparks is int && data.totalSparks >= 0 && data.totalSparks <= 10000000 &&
+        (!('soundEnabled' in data) || data.soundEnabled is bool) &&
+        (!('animationsEnabled' in data) || data.animationsEnabled is bool) &&
+        (!('silentMode' in data) || data.silentMode is bool) &&
+        (!('notificationsOptIn' in data) || data.notificationsOptIn is bool);
+    }
+
+    function isValidGameRoom(data) {
+      return isValidRoomCode(data.code) &&
+        data.hostId is string && data.hostId.size() >= 1 && data.hostId.size() <= 128 &&
+        data.playerIds is list && data.playerIds.size() >= 1 && data.playerIds.size() <= 2 &&
+        (data.playerIds[0] is string) &&
+        data.status in ['LOBBY', 'READY', 'PLAYING', 'PAUSED', 'GAME_COMPLETED'] &&
+        data.selectedMode in ['MIND_READER', 'REAL_STUFF', 'PICK_YOUR_PERSON', 'LITTLE_ADVENTURES', 'NEXT_CHAPTER', 'MIXED'] &&
+        data.mood in ['PLAYFUL', 'BALANCED', 'HEART_TO_HEART'] &&
+        data.totalRounds is int && data.totalRounds >= 0 && data.totalRounds <= 50 &&
+        data.currentRoundNumber is int && data.currentRoundNumber >= 0 && data.currentRoundNumber <= 1000 &&
+        (!('currentRoundId' in data) || (data.currentRoundId is string && data.currentRoundId.size() <= 64)) &&
+        data.questionIds is list && data.questionIds.size() <= 50 &&
+        (data.questionIds.size() == 0 || data.questionIds[0] is string) &&
+        (!('coupleId' in data) || (data.coupleId is string && data.coupleId.size() <= 260)) &&
+        (!('totalSparks' in data) || (data.totalSparks is int && data.totalSparks >= 0 && data.totalSparks <= 100000)) &&
+        (!('matchesCount' in data) || (data.matchesCount is int && data.matchesCount >= 0 && data.matchesCount <= 1000)) &&
+        (!('challengesCompleted' in data) || (data.challengesCompleted is int && data.challengesCompleted >= 0 && data.challengesCompleted <= 1000)) &&
+        (!('memoriesSavedCount' in data) || (data.memoriesSavedCount is int && data.memoriesSavedCount >= 0 && data.memoriesSavedCount <= 1000)) &&
+        data.expiresAtEpochMs is int && data.expiresAtEpochMs > 0;
+    }
+
+    function isValidRoomPlayer(data) {
+      return data.userId is string && data.userId.size() >= 1 && data.userId.size() <= 128 &&
+        data.displayName is string && data.displayName.size() >= 1 && data.displayName.size() <= 40 &&
+        data.avatarId is string && data.avatarId.size() >= 1 && data.avatarId.size() <= 40 &&
+        data.ready is bool &&
+        data.connectionStatus in ['CONNECTED', 'RECONNECTING'] &&
+        data.sparks is int && data.sparks >= 0 && data.sparks <= 100000 &&
+        data.memberUids is list && data.memberUids.size() >= 1 && data.memberUids.size() <= 2 &&
+        (data.memberUids[0] is string);
+    }
+
+    function isValidGameRound(data) {
+      return data.roundNumber is int && data.roundNumber >= 1 && data.roundNumber <= 1000 &&
+        data.questionId is string && data.questionId.size() >= 1 && data.questionId.size() <= 64 &&
+        data.mode in ['MIND_READER', 'REAL_STUFF', 'PICK_YOUR_PERSON', 'LITTLE_ADVENTURES', 'NEXT_CHAPTER'] &&
+        data.assignedPlayerId is string && data.assignedPlayerId.size() >= 1 && data.assignedPlayerId.size() <= 128 &&
+        data.state in ['QUESTION_DISPLAYED', 'REVEAL', 'ROUND_COMPLETED'] &&
+        data.submittedUserIds is list && data.submittedUserIds.size() <= 2 &&
+        (data.submittedUserIds.size() == 0 || data.submittedUserIds[0] is string) &&
+        data.memberUids is list && data.memberUids.size() >= 1 && data.memberUids.size() <= 2 &&
+        (data.memberUids[0] is string) &&
+        data.hostId is string && data.hostId.size() >= 1 && data.hostId.size() <= 128 &&
+        (!('sparksAwarded' in data) || (data.sparksAwarded is int && data.sparksAwarded >= 0 && data.sparksAwarded <= 50)) &&
+        (!('match' in data) || data.match is bool) &&
+        (!('mindReaderConfirmed' in data) || data.mindReaderConfirmed is bool) &&
+        (!('challengeCompleted' in data) || data.challengeCompleted is bool) &&
+        (!('bonusAwarded' in data) || data.bonusAwarded is bool) &&
+        (!('skipped' in data) || data.skipped is bool);
+    }
+
+    function isValidRoundSubmission(data) {
+      return data.userId is string && data.userId.size() >= 1 && data.userId.size() <= 128 &&
+        data.displayName is string && data.displayName.size() >= 1 && data.displayName.size() <= 40 &&
+        data.answer is string && data.answer.size() >= 1 && data.answer.size() <= 1000 &&
+        data.memberUids is list && data.memberUids.size() >= 1 && data.memberUids.size() <= 2 &&
+        (data.memberUids[0] is string);
+    }
+
+    function isValidCoupleSpace(data) {
+      return data.partnerIds is list && data.partnerIds.size() == 2 &&
+        (data.partnerIds[0] is string) && (data.partnerIds[1] is string) &&
+        data.reunionDateEpochMs is int && data.reunionDateEpochMs >= 0 &&
+        data.proposedReunionDateEpochMs is int && data.proposedReunionDateEpochMs >= 0 &&
+        data.proposedByUserId is string && data.proposedByUserId.size() <= 128 &&
+        data.reunionTitle is string && data.reunionTitle.size() <= 80;
+    }
+
+    function isValidSharedMemory(data) {
+      return data.partnerIds is list && data.partnerIds.size() == 2 &&
+        (data.partnerIds[0] is string) &&
+        data.authorId is string && data.authorId.size() >= 1 && data.authorId.size() <= 128 &&
+        data.questionText is string && data.questionText.size() >= 1 && data.questionText.size() <= 500 &&
+        data.mode is string && data.mode.size() >= 1 && data.mode.size() <= 40 &&
+        data.category is string && data.category.size() >= 1 && data.category.size() <= 60 &&
+        (!('playerOneUid' in data) || (data.playerOneUid is string && data.playerOneUid.size() <= 128)) &&
+        (!('playerOneName' in data) || (data.playerOneName is string && data.playerOneName.size() <= 40)) &&
+        (!('playerOneAnswer' in data) || (data.playerOneAnswer is string && data.playerOneAnswer.size() <= 1000)) &&
+        (!('playerTwoUid' in data) || (data.playerTwoUid is string && data.playerTwoUid.size() <= 128)) &&
+        (!('playerTwoName' in data) || (data.playerTwoName is string && data.playerTwoName.size() <= 40)) &&
+        (!('playerTwoAnswer' in data) || (data.playerTwoAnswer is string && data.playerTwoAnswer.size() <= 1000)) &&
+        (!('personalNote' in data) || (data.personalNote is string && data.personalNote.size() <= 500)) &&
+        (!('emoji' in data) || (data.emoji is string && data.emoji.size() <= 16)) &&
+        data.favorite is bool;
+    }
+
+    function isValidRelationshipMilestone(data) {
+      return data.partnerIds is list && data.partnerIds.size() == 2 &&
+        (data.partnerIds[0] is string) &&
+        data.authorId is string && data.authorId.size() >= 1 && data.authorId.size() <= 128 &&
+        data.title is string && data.title.size() >= 1 && data.title.size() <= 100 &&
+        data.dateLabel is string && data.dateLabel.size() >= 1 && data.dateLabel.size() <= 40 &&
+        (!('note' in data) || (data.note is string && data.note.size() <= 500)) &&
+        data.milestoneType in ['MET', 'FIRST_DATE', 'ANNIVERSARY', 'FIRST_TRIP', 'MEMORY', 'REUNION', 'CUSTOM'];
+    }
+
+    function isValidDailyQuestion(data) {
+      return data.partnerIds is list && data.partnerIds.size() == 2 &&
+        (data.partnerIds[0] is string) &&
+        data.dateId is string && data.dateId.size() >= 8 && data.dateId.size() <= 20 &&
+        data.questionText is string && data.questionText.size() >= 1 && data.questionText.size() <= 500 &&
+        data.submittedUserIds is list && data.submittedUserIds.size() <= 2 &&
+        (data.submittedUserIds.size() == 0 || data.submittedUserIds[0] is string);
+    }
+
+    function isValidDailyAnswer(data) {
+      return data.userId is string && data.userId.size() >= 1 && data.userId.size() <= 128 &&
+        data.displayName is string && data.displayName.size() >= 1 && data.displayName.size() <= 40 &&
+        data.answer is string && data.answer.size() >= 1 && data.answer.size() <= 1000 &&
+        data.partnerIds is list && data.partnerIds.size() == 2 &&
+        (data.partnerIds[0] is string);
+    }
+
+    // --- 1. User Profiles ---
+    match /users/{userId} {
+      allow get: if isSignedIn() && isValidId(userId) && request.auth.uid == userId;
+      allow list: if false;
+
+      allow create: if isSignedIn() &&
+        isValidId(userId) &&
+        request.auth.uid == userId &&
+        incoming().userId == request.auth.uid &&
+        incoming().keys().hasAll(['userId', 'displayName', 'avatarId', 'totalGamesPlayed', 'totalSparks', 'createdAt', 'updatedAt']) &&
+        incoming().keys().hasOnly(['userId', 'displayName', 'avatarId', 'partnerNickname', 'coupleId', 'lastRoomId', 'totalGamesPlayed', 'totalSparks', 'soundEnabled', 'animationsEnabled', 'silentMode', 'notificationsOptIn', 'createdAt', 'updatedAt']) &&
+        isValidTimestamp(incoming().createdAt) &&
+        isValidTimestamp(incoming().updatedAt) &&
+        isValidUserProfile(incoming());
+
+      allow update: if isSignedIn() &&
+        isValidId(userId) &&
+        request.auth.uid == userId &&
+        incoming().userId == existing().userId &&
+        incoming().createdAt == existing().createdAt &&
+        isValidTimestamp(incoming().updatedAt) &&
+        isValidUserProfile(incoming()) &&
+        incoming().diff(existing()).affectedKeys().hasOnly(['displayName', 'avatarId', 'partnerNickname', 'coupleId', 'lastRoomId', 'totalGamesPlayed', 'totalSparks', 'soundEnabled', 'animationsEnabled', 'silentMode', 'notificationsOptIn', 'updatedAt']);
+
+      allow delete: if isSignedIn() && isValidId(userId) && request.auth.uid == userId;
+    }
+
+    // --- 2. Multiplayer Rooms ---
+    match /rooms/{roomId} {
+      // Allow get for non-existent room existence checks (resource == null), existing members, OR open LOBBY rooms
+      allow get: if isSignedIn() && isValidRoomCode(roomId) && (
+        resource == null ||
+        request.auth.uid in existing().playerIds ||
+        (existing().status == 'LOBBY' && existing().playerIds.size() < 2)
+      );
+
+      // List queries MUST filter by playerIds array-contains request.auth.uid
+      allow list: if isSignedIn() && request.auth.uid in existing().playerIds;
+
+      allow create: if isSignedIn() &&
+        isValidRoomCode(roomId) &&
+        incoming().code == roomId &&
+        incoming().hostId == request.auth.uid &&
+        incoming().playerIds.size() == 1 &&
+        incoming().playerIds[0] == request.auth.uid &&
+        incoming().status == 'LOBBY' &&
+        incoming().currentRoundNumber == 0 &&
+        incoming().keys().hasAll(['code', 'hostId', 'playerIds', 'status', 'selectedMode', 'mood', 'totalRounds', 'currentRoundNumber', 'questionIds', 'expiresAtEpochMs', 'createdAt', 'updatedAt']) &&
+        incoming().keys().hasOnly(['code', 'hostId', 'playerIds', 'status', 'selectedMode', 'mood', 'totalRounds', 'currentRoundNumber', 'currentRoundId', 'questionIds', 'coupleId', 'totalSparks', 'matchesCount', 'challengesCompleted', 'memoriesSavedCount', 'expiresAtEpochMs', 'createdAt', 'updatedAt']) &&
+        isValidTimestamp(incoming().createdAt) &&
+        isValidTimestamp(incoming().updatedAt) &&
+        isValidGameRoom(incoming());
+
+      allow update: if isSignedIn() &&
+        isValidRoomCode(roomId) &&
+        isValidGameRoom(incoming()) &&
+        incoming().code == existing().code &&
+        incoming().hostId == existing().hostId &&
+        incoming().createdAt == existing().createdAt &&
+        isValidTimestamp(incoming().updatedAt) && (
+          // Action A: Guest joins open LOBBY room (cannot remove host or exceed 2 players)
+          (
+            !(request.auth.uid in existing().playerIds) &&
+            existing().status == 'LOBBY' &&
+            existing().playerIds.size() == 1 &&
+            incoming().playerIds.size() == 2 &&
+            existing().hostId in incoming().playerIds &&
+            request.auth.uid in incoming().playerIds &&
+            incoming().diff(existing()).affectedKeys().hasOnly(['playerIds', 'coupleId', 'updatedAt'])
+          ) ||
+          // Action B: Host updates lobby configuration before/during lobby
+          (
+            request.auth.uid == existing().hostId &&
+            existing().status in ['LOBBY', 'READY'] &&
+            incoming().playerIds == existing().playerIds &&
+            incoming().diff(existing()).affectedKeys().hasOnly(['selectedMode', 'mood', 'totalRounds', 'questionIds', 'status', 'updatedAt'])
+          ) ||
+          // Action C: Active room member advances round, updates scores, pauses, or completes game (terminal lock: cannot reopen GAME_COMPLETED)
+          (
+            request.auth.uid in existing().playerIds &&
+            existing().status != 'GAME_COMPLETED' &&
+            incoming().playerIds == existing().playerIds &&
+            incoming().diff(existing()).affectedKeys().hasOnly(['status', 'currentRoundNumber', 'currentRoundId', 'questionIds', 'totalSparks', 'matchesCount', 'challengesCompleted', 'memoriesSavedCount', 'updatedAt'])
+          )
+        );
+
+      allow delete: if isSignedIn() && isValidRoomCode(roomId) && request.auth.uid == existing().hostId;
+
+      // --- 2a. Room Players ---
+      match /players/{playerId} {
+        allow get: if isSignedIn() && isValidRoomCode(roomId) && isValidId(playerId) && (
+          request.auth.uid == playerId ||
+          isRoomMemberByGet(roomId) ||
+          (resource != null && request.auth.uid in existing().memberUids)
+        );
+        allow list: if isSignedIn() && request.auth.uid in existing().memberUids;
+
+        allow create: if isSignedIn() &&
+          isValidRoomCode(roomId) &&
+          isValidId(playerId) &&
+          request.auth.uid == playerId &&
+          incoming().userId == request.auth.uid &&
+          request.auth.uid in incoming().memberUids &&
+          isRoomMemberByGet(roomId) &&
+          incoming().keys().hasAll(['userId', 'displayName', 'avatarId', 'ready', 'connectionStatus', 'sparks', 'memberUids', 'createdAt', 'updatedAt']) &&
+          incoming().keys().hasOnly(['userId', 'displayName', 'avatarId', 'ready', 'connectionStatus', 'sparks', 'memberUids', 'createdAt', 'updatedAt']) &&
+          isValidTimestamp(incoming().createdAt) &&
+          isValidTimestamp(incoming().updatedAt) &&
+          isValidRoomPlayer(incoming());
+
+        allow update: if isSignedIn() &&
+          isValidRoomCode(roomId) &&
+          isValidId(playerId) &&
+          isValidRoomPlayer(incoming()) &&
+          incoming().userId == existing().userId &&
+          incoming().createdAt == existing().createdAt &&
+          isValidTimestamp(incoming().updatedAt) && (
+            // Player updates their own readiness, connection, displayName, avatar, or memberUids sync
+            (
+              request.auth.uid == playerId &&
+              incoming().diff(existing()).affectedKeys().hasOnly(['displayName', 'avatarId', 'ready', 'connectionStatus', 'sparks', 'memberUids', 'updatedAt'])
+            ) ||
+            // Room member awards sparks to partner or syncs memberUids on join
+            (
+              isRoomMemberByGet(roomId) &&
+              incoming().diff(existing()).affectedKeys().hasOnly(['sparks', 'memberUids', 'updatedAt'])
+            )
+          );
+
+        allow delete: if isSignedIn() && isValidRoomCode(roomId) && request.auth.uid == playerId;
+      }
+
+      // --- 2b. Rounds ---
+      match /rounds/{roundId} {
+        allow get: if isSignedIn() && isValidRoomCode(roomId) && isValidId(roundId) && (
+          isRoomMemberByGet(roomId) ||
+          (resource != null && request.auth.uid in existing().memberUids)
+        );
+        allow list: if isSignedIn() && request.auth.uid in existing().memberUids;
+
+        allow create: if isSignedIn() &&
+          isValidRoomCode(roomId) &&
+          isValidId(roundId) &&
+          isRoomMemberByGet(roomId) &&
+          request.auth.uid in incoming().memberUids &&
+          incoming().state == 'QUESTION_DISPLAYED' &&
+          incoming().submittedUserIds.size() == 0 &&
+          incoming().keys().hasAll(['roundNumber', 'questionId', 'mode', 'assignedPlayerId', 'state', 'submittedUserIds', 'memberUids', 'hostId', 'createdAt', 'updatedAt']) &&
+          incoming().keys().hasOnly(['roundNumber', 'questionId', 'mode', 'assignedPlayerId', 'state', 'submittedUserIds', 'memberUids', 'hostId', 'sparksAwarded', 'match', 'mindReaderConfirmed', 'challengeCompleted', 'bonusAwarded', 'skipped', 'createdAt', 'updatedAt']) &&
+          isValidTimestamp(incoming().createdAt) &&
+          isValidTimestamp(incoming().updatedAt) &&
+          isValidGameRound(incoming());
+
+        allow update: if isSignedIn() &&
+          isValidRoomCode(roomId) &&
+          isValidId(roundId) &&
+          isValidGameRound(incoming()) &&
+          request.auth.uid in existing().memberUids &&
+          existing().state != 'ROUND_COMPLETED' &&
+          incoming().roundNumber == existing().roundNumber &&
+          incoming().questionId == existing().questionId &&
+          incoming().mode == existing().mode &&
+          incoming().memberUids == existing().memberUids &&
+          incoming().hostId == existing().hostId &&
+          incoming().createdAt == existing().createdAt &&
+          isValidTimestamp(incoming().updatedAt) &&
+          incoming().diff(existing()).affectedKeys().hasOnly(['state', 'submittedUserIds', 'sparksAwarded', 'match', 'mindReaderConfirmed', 'challengeCompleted', 'bonusAwarded', 'skipped', 'updatedAt']);
+
+        allow delete: if false;
+
+        // --- 2c. Private Submissions (Strictly Hidden Until REVEAL!) ---
+        match /submissions/{submissionUserId} {
+          allow get: if isSignedIn() && isValidRoomCode(roomId) && isValidId(roundId) && isValidId(submissionUserId) && (
+            request.auth.uid == submissionUserId ||
+            (
+              exists(/databases/$(database)/documents/rooms/$(roomId)/rounds/$(roundId)) &&
+              request.auth.uid in get(/databases/$(database)/documents/rooms/$(roomId)/rounds/$(roundId)).data.memberUids &&
+              get(/databases/$(database)/documents/rooms/$(roomId)/rounds/$(roundId)).data.state in ['REVEAL', 'ROUND_COMPLETED']
+            )
+          );
+          // Never allow listing submissions so partners cannot scrape unrevealed answers
+          allow list: if false;
+
+          allow create: if isSignedIn() &&
+            isValidRoomCode(roomId) &&
+            isValidId(roundId) &&
+            isValidId(submissionUserId) &&
+            request.auth.uid == submissionUserId &&
+            incoming().userId == request.auth.uid &&
+            request.auth.uid in incoming().memberUids &&
+            isRoomMemberByGet(roomId) &&
+            incoming().keys().hasAll(['userId', 'displayName', 'answer', 'memberUids', 'submittedAt']) &&
+            incoming().keys().hasOnly(['userId', 'displayName', 'answer', 'memberUids', 'submittedAt']) &&
+            isValidTimestamp(incoming().submittedAt) &&
+            isValidRoundSubmission(incoming());
+
+          allow update: if false;
+          allow delete: if false;
+        }
+      }
+    }
+
+    // --- 3. Couples Shared Universe (Memory Book, Milestones, Reunion Countdown, Daily Questions) ---
+    match /couples/{coupleId} {
+      allow get: if isSignedIn() && isValidId(coupleId) && (
+        (resource == null && coupleId.matches('^.*' + request.auth.uid + '.*$')) ||
+        (resource != null && request.auth.uid in existing().partnerIds)
+      );
+      allow list: if isSignedIn() && request.auth.uid in existing().partnerIds;
+
+      allow create: if isSignedIn() &&
+        isValidId(coupleId) &&
+        request.auth.uid in incoming().partnerIds &&
+        incoming().keys().hasAll(['partnerIds', 'reunionDateEpochMs', 'proposedReunionDateEpochMs', 'proposedByUserId', 'reunionTitle', 'createdAt', 'updatedAt']) &&
+        incoming().keys().hasOnly(['partnerIds', 'reunionDateEpochMs', 'proposedReunionDateEpochMs', 'proposedByUserId', 'reunionTitle', 'createdAt', 'updatedAt']) &&
+        isValidTimestamp(incoming().createdAt) &&
+        isValidTimestamp(incoming().updatedAt) &&
+        isValidCoupleSpace(incoming());
+
+      allow update: if isSignedIn() &&
+        isValidId(coupleId) &&
+        request.auth.uid in existing().partnerIds &&
+        incoming().partnerIds == existing().partnerIds &&
+        incoming().createdAt == existing().createdAt &&
+        isValidTimestamp(incoming().updatedAt) &&
+        isValidCoupleSpace(incoming()) &&
+        incoming().diff(existing()).affectedKeys().hasOnly(['reunionDateEpochMs', 'proposedReunionDateEpochMs', 'proposedByUserId', 'reunionTitle', 'updatedAt']);
+
+      allow delete: if isSignedIn() && isValidId(coupleId) && request.auth.uid in existing().partnerIds;
+
+      // --- 3a. Shared Memory Book (Our Little Universe) ---
+      match /memories/{memoryId} {
+        allow get: if isSignedIn() && isValidId(coupleId) && isValidId(memoryId) && request.auth.uid in existing().partnerIds;
+        allow list: if isSignedIn() && request.auth.uid in existing().partnerIds;
+
+        allow create: if isSignedIn() &&
+          isValidId(coupleId) &&
+          isValidId(memoryId) &&
+          incoming().authorId == request.auth.uid &&
+          request.auth.uid in incoming().partnerIds &&
+          isCoupleMemberByGet(coupleId) &&
+          incoming().keys().hasAll(['partnerIds', 'authorId', 'questionText', 'mode', 'category', 'favorite', 'createdAt', 'updatedAt']) &&
+          incoming().keys().hasOnly(['partnerIds', 'authorId', 'questionText', 'mode', 'category', 'playerOneUid', 'playerOneName', 'playerOneAnswer', 'playerTwoUid', 'playerTwoName', 'playerTwoAnswer', 'personalNote', 'emoji', 'favorite', 'createdAt', 'updatedAt']) &&
+          isValidTimestamp(incoming().createdAt) &&
+          isValidTimestamp(incoming().updatedAt) &&
+          isValidSharedMemory(incoming());
+
+        allow update: if isSignedIn() &&
+          isValidId(coupleId) &&
+          isValidId(memoryId) &&
+          request.auth.uid in existing().partnerIds &&
+          incoming().partnerIds == existing().partnerIds &&
+          incoming().authorId == existing().authorId &&
+          incoming().createdAt == existing().createdAt &&
+          isValidTimestamp(incoming().updatedAt) &&
+          isValidSharedMemory(incoming()) &&
+          incoming().diff(existing()).affectedKeys().hasOnly(['favorite', 'personalNote', 'emoji', 'playerOneAnswer', 'playerTwoAnswer', 'updatedAt']);
+
+        allow delete: if isSignedIn() && isValidId(coupleId) && isValidId(memoryId) && request.auth.uid in existing().partnerIds;
+      }
+
+      // --- 3b. Relationship Milestones (Our Story) ---
+      match /milestones/{milestoneId} {
+        allow get: if isSignedIn() && isValidId(coupleId) && isValidId(milestoneId) && request.auth.uid in existing().partnerIds;
+        allow list: if isSignedIn() && request.auth.uid in existing().partnerIds;
+
+        allow create: if isSignedIn() &&
+          isValidId(coupleId) &&
+          isValidId(milestoneId) &&
+          incoming().authorId == request.auth.uid &&
+          request.auth.uid in incoming().partnerIds &&
+          isCoupleMemberByGet(coupleId) &&
+          incoming().keys().hasAll(['partnerIds', 'authorId', 'title', 'dateLabel', 'milestoneType', 'createdAt', 'updatedAt']) &&
+          incoming().keys().hasOnly(['partnerIds', 'authorId', 'title', 'dateLabel', 'note', 'milestoneType', 'createdAt', 'updatedAt']) &&
+          isValidTimestamp(incoming().createdAt) &&
+          isValidTimestamp(incoming().updatedAt) &&
+          isValidRelationshipMilestone(incoming());
+
+        allow update: if isSignedIn() &&
+          isValidId(coupleId) &&
+          isValidId(milestoneId) &&
+          request.auth.uid in existing().partnerIds &&
+          incoming().partnerIds == existing().partnerIds &&
+          incoming().authorId == existing().authorId &&
+          incoming().createdAt == existing().createdAt &&
+          isValidTimestamp(incoming().updatedAt) &&
+          isValidRelationshipMilestone(incoming()) &&
+          incoming().diff(existing()).affectedKeys().hasOnly(['title', 'dateLabel', 'note', 'milestoneType', 'updatedAt']);
+
+        allow delete: if isSignedIn() && isValidId(coupleId) && isValidId(milestoneId) && request.auth.uid in existing().partnerIds;
+      }
+
+      // --- 3c. One Question A Day ---
+      match /dailyQuestions/{dateId} {
+        allow get: if isSignedIn() && isValidId(coupleId) && isValidId(dateId) && (
+          (resource == null && isCoupleMemberByGet(coupleId)) ||
+          (resource != null && request.auth.uid in existing().partnerIds)
+        );
+        allow list: if isSignedIn() && request.auth.uid in existing().partnerIds;
+
+        allow create: if isSignedIn() &&
+          isValidId(coupleId) &&
+          isValidId(dateId) &&
+          request.auth.uid in incoming().partnerIds &&
+          isCoupleMemberByGet(coupleId) &&
+          incoming().dateId == dateId &&
+          incoming().submittedUserIds.size() <= 1 &&
+          incoming().keys().hasAll(['partnerIds', 'dateId', 'questionText', 'submittedUserIds', 'createdAt', 'updatedAt']) &&
+          incoming().keys().hasOnly(['partnerIds', 'dateId', 'questionText', 'submittedUserIds', 'createdAt', 'updatedAt']) &&
+          isValidTimestamp(incoming().createdAt) &&
+          isValidTimestamp(incoming().updatedAt) &&
+          isValidDailyQuestion(incoming());
+
+        allow update: if isSignedIn() &&
+          isValidId(coupleId) &&
+          isValidId(dateId) &&
+          request.auth.uid in existing().partnerIds &&
+          incoming().partnerIds == existing().partnerIds &&
+          incoming().dateId == existing().dateId &&
+          incoming().questionText == existing().questionText &&
+          incoming().createdAt == existing().createdAt &&
+          isValidTimestamp(incoming().updatedAt) &&
+          isValidDailyQuestion(incoming()) &&
+          incoming().diff(existing()).affectedKeys().hasOnly(['submittedUserIds', 'updatedAt']);
+
+        allow delete: if false;
+
+        match /answers/{answerUserId} {
+          allow get: if isSignedIn() && isValidId(coupleId) && isValidId(dateId) && isValidId(answerUserId) && (
+            request.auth.uid == answerUserId ||
+            (
+              exists(/databases/$(database)/documents/couples/$(coupleId)/dailyQuestions/$(dateId)) &&
+              request.auth.uid in get(/databases/$(database)/documents/couples/$(coupleId)/dailyQuestions/$(dateId)).data.partnerIds &&
+              get(/databases/$(database)/documents/couples/$(coupleId)/dailyQuestions/$(dateId)).data.submittedUserIds.size() >= 2
+            )
+          );
+          allow list: if false;
+
+          allow create: if isSignedIn() &&
+            isValidId(coupleId) &&
+            isValidId(dateId) &&
+            isValidId(answerUserId) &&
+            request.auth.uid == answerUserId &&
+            incoming().userId == request.auth.uid &&
+            request.auth.uid in incoming().partnerIds &&
+            isCoupleMemberByGet(coupleId) &&
+            incoming().keys().hasAll(['userId', 'displayName', 'answer', 'partnerIds', 'submittedAt']) &&
+            incoming().keys().hasOnly(['userId', 'displayName', 'answer', 'partnerIds', 'submittedAt']) &&
+            isValidTimestamp(incoming().submittedAt) &&
+            isValidDailyAnswer(incoming());
+
+          allow update: if false;
+          allow delete: if false;
+        }
+      }
+    }
+  }
+}

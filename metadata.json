@@ -1,0 +1,6 @@
+{
+  "name": "Between Us",
+  "description": "A real-time multiplayer couples game for long-distance partners featuring five interactive modes, shared memory book, relationship milestones, reunion countdown, and daily questions.",
+  "requestFramePermissions": [],
+  "majorCapabilities": ["MAJOR_CAPABILITY_SERVER_SIDE_GEMINI_API"]
+}

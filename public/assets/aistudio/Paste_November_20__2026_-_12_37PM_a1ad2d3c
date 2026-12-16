@@ -1,0 +1,1683 @@
+# MASTER DEVELOPMENT PROMPT
+# BETWEEN US — A REAL-TIME MULTIPLAYER COUPLES GAME
+
+## 1. YOUR ROLE AND OBJECTIVE
+
+You are a senior full-stack software engineer, mobile application developer, UI/UX designer, multiplayer systems architect, and professional game designer.
+
+Your task is to design and develop a complete, production-quality mobile application called:
+
+**BETWEEN US**
+
+Tagline: **Closer, Even From Miles Away.**
+
+Between Us is an interactive relationship-building game designed primarily for couples in long-distance relationships.
+
+The application allows two partners, each using their own smartphone, to participate in synchronized games while communicating through an external video call such as WhatsApp or FaceTime.
+
+The primary objectives are to:
+
+1. Help couples understand each other more deeply.
+2. Encourage meaningful emotional conversations.
+3. Create entertaining and funny interactions.
+4. Improve communication and emotional intimacy.
+5. Introduce romantic and playful challenges.
+6. Help partners discover previously unknown information about each other.
+7. Encourage conversations about their future together.
+8. Create lasting memories from their conversations.
+9. Make long-distance relationships more engaging.
+10. Establish an experience couples genuinely look forward to repeating.
+
+The application must feel like a premium consumer mobile application, not a questionnaire or a basic website.
+
+**IMPORTANT: Build a functional application, not merely a design prototype.**
+
+All essential buttons, navigation, gameplay mechanics, synchronization features, and database operations must function correctly.
+
+---
+
+# 2. TECHNOLOGY STACK
+
+Develop the application using the following technologies.
+
+### Frontend
+
+- React
+- TypeScript
+- Tailwind CSS
+- Modern component architecture
+- Mobile-first responsive design
+- Framer Motion or equivalent for animations
+- Lucide icons or equivalent
+- Progressive Web App capabilities
+
+### Backend
+
+Use Firebase for:
+
+- Anonymous authentication
+- Optional permanent user accounts
+- Cloud Firestore
+- Firebase Security Rules
+- Firebase Cloud Functions where necessary
+- Firebase Hosting
+
+### Real-Time Communication
+
+Use Firebase Firestore real-time listeners for synchronized gameplay.
+
+Both players must see updates immediately when:
+
+- A player joins.
+- A game begins.
+- A question appears.
+- An answer is submitted.
+- Both answers are revealed.
+- Points are awarded.
+- The round changes.
+- The game ends.
+
+### Native Mobile Compatibility
+
+Design the application so it can later be packaged using Capacitor for Android and iOS.
+
+The initial deliverable should be a fully functional, installable PWA.
+
+Do not claim that a PWA is already a native application.
+
+Prepare the project for future native deployment without requiring a complete rewrite.
+
+---
+
+# 3. APPLICATION DESIGN PHILOSOPHY
+
+The application should feel romantic, modern, playful, and sophisticated.
+
+Avoid childish illustrations, excessive hearts, and generic dating-app aesthetics.
+
+### Visual Identity
+
+Application name:
+
+BETWEEN US
+
+Tagline:
+
+Closer, Even From Miles Away.
+
+### Color Palette
+
+Primary background:
+
+Deep midnight navy — #101827
+
+Secondary background:
+
+Dark plum — #241B32
+
+Primary accent:
+
+Warm rose — #E88FA5
+
+Secondary accent:
+
+Soft lavender — #B5A4E3
+
+Highlight:
+
+Champagne gold — #E9C78A
+
+Primary text:
+
+Warm white — #F8F5F2
+
+Secondary text:
+
+Muted lavender-grey — #B8B3C5
+
+### Design Style
+
+Use:
+
+- Elegant typography.
+- Soft glassmorphism.
+- Subtle gradients.
+- Rounded cards.
+- Smooth transitions.
+- Animated progress indicators.
+- Floating decorative elements.
+- Minimalist icons.
+- Soft shadows.
+- High-quality microinteractions.
+
+The interface should resemble a premium mobile application.
+
+### Animation Requirements
+
+Include:
+
+- Smooth page transitions.
+- Animated card reveals.
+- Gentle heart animations.
+- Answer submission effects.
+- Countdown animations.
+- Score celebrations.
+- Animated connection indicators.
+- Subtle loading animations.
+
+Animations should remain tasteful and should respect reduced-motion accessibility settings.
+
+### Mobile Requirements
+
+The interface must work correctly on:
+
+- iPhone.
+- Android smartphones.
+- Small smartphone screens.
+- Tablets.
+- Desktop browsers.
+
+Ensure:
+
+- Touch-friendly controls.
+- Appropriate safe-area spacing.
+- No horizontal scrolling.
+- Readable typography.
+- Correct virtual keyboard handling.
+- Smooth portrait-mode operation.
+
+---
+
+# 4. APPLICATION STRUCTURE
+
+Create the following main screens.
+
+## SCREEN 1 — SPLASH SCREEN
+
+Display:
+
+BETWEEN US
+
+Closer, Even From Miles Away.
+
+Include a subtle animated visual representing two people connected despite physical distance.
+
+Display a button:
+
+**START OUR STORY**
+
+The screen should establish the romantic atmosphere immediately.
+
+---
+
+## SCREEN 2 — WELCOME SCREEN
+
+Display:
+
+"Distance separates our hands, not our hearts."
+
+Provide two main options:
+
+**CREATE A ROOM**
+
+**JOIN YOUR PARTNER**
+
+Also provide:
+
+"How to Play"
+
+"Continue Previous Session"
+
+"Settings"
+
+Do not require users to register before trying the application.
+
+---
+
+# 5. USER PROFILE SYSTEM
+
+When a user starts the application, ask for:
+
+- First name or nickname.
+- Optional profile picture.
+- Preferred avatar.
+- Optional partner nickname.
+
+Use Firebase Anonymous Authentication initially.
+
+Allow users to upgrade to permanent accounts later.
+
+### Profile Features
+
+Each user should have:
+
+- Unique user ID.
+- Display name.
+- Avatar.
+- Partner connection.
+- Total games played.
+- Total sparks earned.
+- Favorite game categories.
+- Relationship memories.
+- Game history.
+
+Do not collect unnecessary personal information.
+
+---
+
+# 6. REAL-TIME MULTIPLAYER SYSTEM
+
+This is the most important technical requirement.
+
+The game must support two players connected from separate devices over the internet.
+
+The system must not depend on both users being connected to the same Wi-Fi network.
+
+## CREATE ROOM
+
+When Player 1 selects Create Room:
+
+1. Create a unique six-character alphanumeric room code.
+2. Create the room in Firestore.
+3. Register Player 1 as the host.
+4. Display the room code prominently.
+5. Provide a Copy Code button.
+6. Provide a Share Invitation button.
+7. Display a waiting screen.
+
+Example:
+
+YOUR PRIVATE ROOM
+
+**K7M2PX**
+
+"Waiting for your favorite person..."
+
+Include an animated connection indicator.
+
+## JOIN ROOM
+
+When Player 2 selects Join Room:
+
+1. Request the six-character room code.
+2. Validate the room.
+3. Check whether the room exists.
+4. Check whether the room is already full.
+5. Join the room as Player 2.
+6. Synchronize the lobby for both players.
+
+Once Player 2 joins, both screens must update automatically.
+
+Display:
+
+"You're Together!"
+
+Show both player names and avatars.
+
+## ROOM RULES
+
+- Maximum two active players.
+- No duplicate player slots.
+- No unauthorized room access.
+- No third-party spectators.
+- Prevent joining expired rooms.
+- Handle duplicate join attempts.
+- Allow players to reconnect.
+- Preserve progress after temporary disconnections.
+
+Use Firebase transactions or equivalent atomic operations to prevent race conditions.
+
+### Connection Status
+
+Display:
+
+Connected
+
+Waiting for Partner
+
+Partner Reconnecting
+
+Connection Lost
+
+Reconnecting
+
+### Reconnection
+
+If a player loses internet access:
+
+- Preserve their identity.
+- Preserve the current round.
+- Preserve submitted answers.
+- Restore their session when connectivity returns.
+- Avoid restarting the entire game.
+
+Use Firebase authentication identity and server-managed session state.
+
+---
+
+# 7. GAME LOBBY
+
+Once both players connect, display a shared lobby.
+
+Show:
+
+- Both player names.
+- Both avatars.
+- Connection status.
+- Game mode selection.
+- Game length selection.
+- Game instructions.
+
+Both players should be able to view the selected configuration.
+
+Only the host can finalize the configuration.
+
+The second player must be able to indicate readiness.
+
+The game begins only when both players are ready.
+
+---
+
+# 8. GAME MODES
+
+Create five core game modes.
+
+## MODE 1 — THE MIND READER
+
+Objective:
+
+Discover how well each partner understands the other.
+
+### Gameplay
+
+The application displays a question about one partner.
+
+Example:
+
+"What is my biggest irrational fear?"
+
+Player A privately submits their actual answer.
+
+Player B privately submits their prediction.
+
+Neither answer is visible until both players submit.
+
+Once both answers are submitted:
+
+Display an animated reveal.
+
+Show:
+
+ACTUAL ANSWER
+
+PREDICTED ANSWER
+
+Allow Player A to confirm whether the prediction is sufficiently accurate.
+
+### Scoring
+
+Correct prediction:
+
++10 sparks.
+
+Incorrect prediction:
+
+0 sparks.
+
+Do not automatically judge subjective answers using exact string matching.
+
+Use manual confirmation for subjective questions.
+
+### Sample Questions
+
+1. What is my biggest irrational fear?
+2. What food could I eat every day?
+3. What is my most embarrassing childhood memory?
+4. What annoys me faster than anything else?
+5. What is my dream vacation destination?
+6. What is my favorite thing about our relationship?
+7. What is something I secretly worry about?
+8. What is my biggest personal ambition?
+9. What is my most unusual habit?
+10. What makes me feel instantly loved?
+
+Generate at least 60 carefully written questions for this mode.
+
+---
+
+## MODE 2 — THE REAL STUFF
+
+Objective:
+
+Encourage deeper emotional connection.
+
+### Gameplay
+
+Both players receive the same question.
+
+Each player submits their answer privately.
+
+Once both answers are submitted, reveal them simultaneously.
+
+Allow the players to discuss their answers through their external video call.
+
+### Sample Questions
+
+1. When did you first realize I was becoming important to you?
+2. What is something about you that you wish I understood better?
+3. When do you feel most loved by me?
+4. What is one thing we could improve in our relationship?
+5. What is a memory of us that you revisit when you miss me?
+6. What does emotional security mean to you?
+7. What is something you have never found the right moment to tell me?
+8. What is your biggest fear about the future?
+9. What part of your personality do you think people misunderstand?
+10. What is one thing you hope never changes between us?
+
+Create at least 60 questions.
+
+Organize them into three emotional depths:
+
+Level 1 — Light.
+
+Level 2 — Meaningful.
+
+Level 3 — Deep.
+
+Deep questions must remain optional.
+
+Both players must have the ability to skip a question without explanation or penalty.
+
+---
+
+## MODE 3 — PICK YOUR PERSON
+
+Objective:
+
+Discover preferences, personalities, and compatibility through entertaining choices.
+
+### Gameplay
+
+Display a question with two possible answers.
+
+Both players independently select their preferred answer.
+
+After both submit, reveal their selections.
+
+Display:
+
+MATCH!
+
+or
+
+OPPOSITES ATTRACT!
+
+### Examples
+
+1. Beach holiday or mountain cabin?
+2. Romantic dinner or spontaneous road trip?
+3. Stay home together or go out dancing?
+4. Luxury hotel or adventurous camping?
+5. Plan everything or improvise?
+6. Cook together or order food?
+7. Watch a romantic movie or a horror movie?
+8. Sunrise or sunset?
+9. Big wedding or intimate celebration?
+10. City apartment or countryside house?
+
+### Scoring
+
+Matching answers:
+
++5 sparks each.
+
+Different answers:
+
+No penalty.
+
+Generate at least 80 questions.
+
+---
+
+## MODE 4 — LITTLE ADVENTURES
+
+Objective:
+
+Create laughter, playful interaction, and romantic chemistry.
+
+This mode should be especially entertaining during video calls.
+
+### Gameplay
+
+Display a challenge to one or both players.
+
+Examples:
+
+1. Imitate your partner for 20 seconds.
+2. Give your partner your most ridiculous pickup line.
+3. Describe your partner using three completely absurd adjectives.
+4. Make your partner laugh without saying a word.
+5. Perform a dramatic declaration of love.
+6. Recreate your first conversation.
+7. Invent a ridiculous nickname for your partner.
+8. Sing a romantic song as badly as possible.
+9. Describe your relationship as a movie trailer.
+10. Pretend you're meeting your partner for the first time.
+
+### Challenge System
+
+Each challenge includes:
+
+- Title.
+- Instructions.
+- Assigned player.
+- Optional timer.
+- Completion confirmation.
+- Optional points.
+
+Provide buttons:
+
+START CHALLENGE
+
+CHALLENGE COMPLETED
+
+SKIP
+
+### Scoring
+
+Completed challenge:
+
++10 sparks.
+
+Both players can award a bonus:
+
++5 sparks.
+
+Create at least 60 challenges.
+
+Include a mixture of:
+
+- Comedy.
+- Romantic gestures.
+- Creative challenges.
+- Improvisation.
+- Light flirting.
+- Camera-based challenges.
+
+All challenges must be consensual and suitable for remote participation.
+
+---
+
+## MODE 5 — OUR NEXT CHAPTER
+
+Objective:
+
+Help couples imagine and discuss their future together.
+
+### Gameplay
+
+Both players privately answer questions about their future.
+
+Answers are revealed simultaneously.
+
+Allow users to save meaningful answers to their shared memory book.
+
+### Examples
+
+1. Where would you like us to travel together next?
+2. What would our perfect Sunday look like?
+3. What tradition should we create as a couple?
+4. What is one adventure we absolutely must experience?
+5. What kind of home would you love us to have?
+6. What would our ideal anniversary celebration look like?
+7. What skill should we learn together?
+8. What is something you want us to achieve within five years?
+9. What does growing old together look like to you?
+10. What would make our next reunion unforgettable?
+
+Generate at least 60 questions.
+
+---
+
+# 9. GAME MOODS
+
+Allow players to choose between three moods.
+
+### PLAYFUL
+
+Prioritize:
+
+- Comedy.
+- Funny challenges.
+- Light questions.
+- Personality guessing.
+- Entertaining choices.
+
+### BALANCED
+
+Combine:
+
+- Comedy.
+- Romance.
+- Emotional connection.
+- Challenges.
+- Future planning.
+
+### HEART-TO-HEART
+
+Prioritize:
+
+- Meaningful questions.
+- Emotional vulnerability.
+- Relationship discussions.
+- Romantic memories.
+- Future aspirations.
+
+The selected mood should influence question selection.
+
+Avoid repeatedly presenting the same questions across sessions.
+
+---
+
+# 10. GAME LENGTH
+
+Allow users to choose:
+
+QUICK DATE — 10 rounds.
+
+DATE NIGHT — 20 rounds.
+
+DEEP CONNECTION — 30 rounds.
+
+ENDLESS MODE — Unlimited rounds.
+
+Display a progress indicator throughout the game.
+
+Example:
+
+ROUND 7 OF 20
+
+---
+
+# 11. QUESTION ENGINE
+
+Build a structured question database.
+
+Each question should contain:
+
+- Unique ID.
+- Game mode.
+- Category.
+- Difficulty.
+- Emotional depth.
+- Question text.
+- Answer type.
+- Optional choices.
+- Optional timer.
+- Scoring rules.
+- Eligibility tags.
+
+Example TypeScript structure:
+
+```typescript
+interface GameQuestion {
+  id: string;
+  mode:
+    | "mind_reader"
+    | "real_stuff"
+    | "pick_your_person"
+    | "little_adventures"
+    | "next_chapter";
+
+  category: string;
+  difficulty: 1 | 2 | 3;
+  emotionalDepth: 1 | 2 | 3;
+
+  text: string;
+
+  answerType:
+    | "text"
+    | "multiple_choice"
+    | "challenge";
+
+  options?: string[];
+
+  timerSeconds?: number;
+
+  points: number;
+}
+```
+
+Requirements:
+
+- Minimum 320 original questions and challenges.
+- Avoid duplicate content.
+- Avoid repetitive wording.
+- Distribute questions evenly across modes.
+- Avoid repeating recently played questions.
+- Store question history.
+- Support future expansion.
+
+Seed the initial question bank as actual structured data.
+
+Do not use placeholder questions.
+
+---
+
+# 12. GAMEPLAY STATE MACHINE
+
+Implement a deterministic multiplayer game state machine.
+
+Required states:
+
+LOBBY
+
+READY
+
+QUESTION_DISPLAYED
+
+WAITING_FOR_ANSWERS
+
+BOTH_ANSWERS_SUBMITTED
+
+REVEAL
+
+DISCUSSION
+
+ROUND_COMPLETED
+
+NEXT_ROUND
+
+GAME_COMPLETED
+
+PAUSED
+
+DISCONNECTED
+
+The backend must be authoritative.
+
+Clients must not independently advance the game.
+
+All state transitions must be validated.
+
+Use server timestamps.
+
+Prevent:
+
+- Duplicate scoring.
+- Duplicate submissions.
+- Skipping unauthorized rounds.
+- Accidental double advancement.
+- One player seeing hidden answers early.
+- Two players generating different questions.
+
+Every round must have a unique ID.
+
+Every score transaction must be idempotent.
+
+---
+
+# 13. PRIVATE ANSWERS AND REVEALS
+
+Private answers are essential.
+
+When Player A submits an answer:
+
+Player B must not see it.
+
+The application should display:
+
+"Your answer is locked in."
+
+"Waiting for your partner..."
+
+Once both answers are submitted:
+
+The backend changes the round state to REVEAL.
+
+Both clients then display the answers.
+
+Use a backend-enforced privacy model.
+
+**Do not rely solely on hiding answers in the frontend.**
+
+Store private submissions in access-controlled Firestore documents or use a secure backend mechanism.
+
+Ensure Firestore Security Rules prevent partners from reading each other's answers before the reveal.
+
+When revealing answers, publish a separate reveal document containing only the information authorized for display.
+
+---
+
+# 14. SPARKS SCORING SYSTEM
+
+The application uses a currency called:
+
+**SPARKS**
+
+Sparks represent playful achievements and participation.
+
+They must not be presented as a measure of relationship quality.
+
+### Scoring
+
+Correct Mind Reader prediction:
+
++10 sparks.
+
+Matching Pick Your Person answers:
+
++5 sparks per player.
+
+Completed Little Adventure:
+
++10 sparks.
+
+Optional bonus:
+
++5 sparks.
+
+Meaningful conversation:
+
+No competitive scoring.
+
+Future-planning questions:
+
+No competitive scoring.
+
+### Score Display
+
+Show both players' scores during the game.
+
+Use animated counters.
+
+At the end, display:
+
+TOTAL SPARKS
+
+QUESTIONS COMPLETED
+
+MATCHES DISCOVERED
+
+CHALLENGES COMPLETED
+
+MEMORIES CREATED
+
+Avoid declaring one partner better than the other.
+
+The application should encourage bonding, not unhealthy competition.
+
+---
+
+# 15. SHARED MEMORY BOOK
+
+Create a feature called:
+
+**OUR LITTLE UNIVERSE**
+
+This is a shared digital memory book.
+
+Players can save:
+
+- Favorite answers.
+- Romantic statements.
+- Funny moments.
+- Future plans.
+- Shared dreams.
+- Meaningful conversations.
+- Favorite questions.
+
+### Memory Card
+
+Each saved memory should include:
+
+- Date.
+- Question.
+- Both answers, when applicable.
+- Category.
+- Optional personal note.
+- Optional emoji.
+- Favorite status.
+
+### Memory Book Features
+
+- Browse memories.
+- Filter by category.
+- Favorite memories.
+- Search memories.
+- Delete memories.
+- Export memories.
+
+Both partners should have access to shared memories.
+
+A player should be able to remove their own sensitive answer from shared storage.
+
+Provide a mechanism for both partners to manage shared data.
+
+---
+
+# 16. RELATIONSHIP MILESTONES
+
+Create an optional feature called:
+
+**OUR STORY**
+
+Allow couples to record:
+
+- Date they met.
+- First date.
+- Relationship anniversary.
+- First trip together.
+- Favorite shared memory.
+- Next planned reunion.
+
+Display a simple relationship timeline.
+
+Allow users to add custom milestones.
+
+Do not require users to provide these details.
+
+---
+
+# 17. REUNION COUNTDOWN
+
+Create an optional countdown feature.
+
+Title:
+
+**UNTIL WE MEET AGAIN**
+
+Allow users to enter their next reunion date.
+
+Display:
+
+Days.
+
+Hours.
+
+Minutes.
+
+Seconds.
+
+Use a romantic animated interface.
+
+Both players should see the same reunion date.
+
+Allow either partner to propose a change, with confirmation from the other.
+
+---
+
+# 18. DAILY CONNECTION FEATURE
+
+Create an optional feature called:
+
+**ONE QUESTION A DAY**
+
+Every day, offer one thoughtful question.
+
+Examples:
+
+"What made you smile today?"
+
+"What is something you wish we could do together right now?"
+
+"What is one thing you appreciate about me?"
+
+Each partner answers privately.
+
+Reveal answers once both have submitted.
+
+Avoid pressuring users to maintain streaks.
+
+Do not penalize missed days.
+
+---
+
+# 19. GAME RESULTS SCREEN
+
+At the end of each game, display:
+
+**ANOTHER NIGHT, A LITTLE CLOSER.**
+
+Show:
+
+- Both player names.
+- Total sparks.
+- Number of rounds completed.
+- Matching answers.
+- Completed challenges.
+- Saved memories.
+
+Generate a personalized summary based on the session's actual data.
+
+Example:
+
+"Tonight you discovered three things you didn't know about each other, agreed on seven choices, and created four new memories."
+
+Do not fabricate achievements.
+
+Provide buttons:
+
+PLAY AGAIN
+
+SAVE MEMORIES
+
+VIEW OUR STORY
+
+RETURN HOME
+
+---
+
+# 20. FIREBASE DATABASE ARCHITECTURE
+
+Create a Firestore structure similar to:
+
+```text
+users/
+  {userId}/
+    profile
+    preferences
+    statistics
+
+rooms/
+  {roomId}/
+    code
+    hostId
+    playerIds
+    status
+    configuration
+    currentRound
+    createdAt
+    expiresAt
+
+    players/
+      {userId}/
+        displayName
+        avatar
+        ready
+        connectionStatus
+
+    rounds/
+      {roundId}/
+        questionId
+        assignedPlayer
+        state
+        startedAt
+        revealedAt
+
+        submissions/
+          {userId}/
+            answer
+            submittedAt
+
+        publicReveal/
+          result
+
+    scoreEvents/
+      {eventId}/
+        playerId
+        points
+        reason
+
+couples/
+  {coupleId}/
+    partnerIds
+    createdAt
+
+    memories/
+      {memoryId}/
+
+    milestones/
+      {milestoneId}/
+
+    dailyQuestions/
+      {dateId}/
+```
+
+This is a suggested structure.
+
+Improve it where necessary for security, scalability, and maintainability.
+
+### Database Requirements
+
+- Efficient real-time subscriptions.
+- Minimal unnecessary reads.
+- Server-side validation.
+- Secure player authorization.
+- Proper indexing.
+- Data retention policies.
+- Room expiration.
+- Session recovery.
+- Reliable score calculations.
+
+---
+
+# 21. FIREBASE SECURITY
+
+Implement robust security rules.
+
+Requirements:
+
+1. Only authenticated players can access their rooms.
+2. Only the two authorized players can participate.
+3. Players cannot modify each other's submissions.
+4. Private answers cannot be read before reveal.
+5. Scores cannot be arbitrarily edited.
+6. Room membership cannot be manipulated.
+7. Users cannot access unrelated couples' memories.
+8. Sensitive operations must be validated server-side.
+9. Room codes must be generated securely.
+10. Expired rooms must not accept new participants.
+
+Room codes must be checked for collisions.
+
+Apply rate limiting to joining attempts.
+
+Use server-side functions for privileged operations.
+
+Do not place privileged Firebase credentials or secrets in client code.
+
+Firebase client configuration is not itself a secret, but it must be protected by appropriate authentication, authorization, and security rules.
+
+---
+
+# 22. EXTERNAL VIDEO CALL COMPATIBILITY
+
+The application is intended to be played while couples are already connected through a video call.
+
+Do not implement video calling in the initial version.
+
+Instead, optimize the interface for users who are simultaneously using:
+
+- WhatsApp.
+- FaceTime.
+- Google Meet.
+- Other video calling applications.
+
+### Important
+
+Do not assume every smartphone supports simultaneous camera use or picture-in-picture behavior across applications.
+
+The application must remain functional when users switch between their video call and the game.
+
+Preserve gameplay state during application backgrounding.
+
+Restore the current game screen when the user returns.
+
+Avoid unnecessary audio playback.
+
+Provide an optional silent mode.
+
+---
+
+# 23. NOTIFICATIONS
+
+Prepare the application for optional notifications.
+
+Examples:
+
+"Your partner is waiting for you."
+
+"Your partner answered today's question."
+
+"Your next date night is ready."
+
+Notifications must be opt-in.
+
+Do not send excessive reminders.
+
+Implement notifications only when the required platform permissions and infrastructure are available.
+
+---
+
+# 24. SETTINGS
+
+Create a settings page containing:
+
+- Edit nickname.
+- Change avatar.
+- Sound effects on/off.
+- Animations on/off.
+- Notification preferences.
+- Privacy settings.
+- Manage relationship connection.
+- Export data.
+- Delete account.
+- Delete shared memories.
+- Help and support.
+
+Include a clear privacy explanation.
+
+---
+
+# 25. ACCESSIBILITY
+
+The application must support:
+
+- Readable font sizes.
+- Strong text contrast.
+- Screen readers.
+- Keyboard navigation.
+- Reduced motion.
+- Large touch targets.
+- Clear error messages.
+- Accessible form labels.
+
+Do not communicate essential game information through color alone.
+
+---
+
+# 26. ERROR HANDLING
+
+Handle the following scenarios gracefully:
+
+- Invalid room code.
+- Room does not exist.
+- Room already full.
+- Room expired.
+- Partner disconnects.
+- Internet connection drops.
+- Answer submission fails.
+- Firebase service temporarily unavailable.
+- User refreshes the browser.
+- User closes and reopens the application.
+- Host disconnects.
+- Both users attempt to advance simultaneously.
+- Duplicate submission requests.
+- Database permission errors.
+
+Every error should display a clear, human-readable message.
+
+Provide recovery actions whenever possible.
+
+---
+
+# 27. TESTING REQUIREMENTS
+
+Create meaningful tests covering:
+
+### Authentication
+
+- Anonymous login.
+- Identity persistence.
+- Account restoration.
+
+### Multiplayer
+
+- Room creation.
+- Room joining.
+- Invalid room codes.
+- Full rooms.
+- Simultaneous join attempts.
+- Player reconnection.
+- Host disconnection.
+
+### Gameplay
+
+- Question synchronization.
+- Private answer submission.
+- Simultaneous reveal.
+- Round advancement.
+- Challenge completion.
+- Scoring.
+- Game completion.
+
+### Security
+
+- Unauthorized room access.
+- Premature answer reads.
+- Unauthorized score changes.
+- Unauthorized round advancement.
+- Unauthorized memory access.
+
+### Mobile
+
+- iPhone Safari.
+- Android Chrome.
+- Portrait layout.
+- Backgrounding and resuming.
+- Small screen sizes.
+- Slow internet connections.
+
+Use automated tests where possible.
+
+Do not claim tests passed unless they were actually executed.
+
+---
+
+# 28. PERFORMANCE REQUIREMENTS
+
+Optimize the application for:
+
+- Fast initial loading.
+- Smooth animations.
+- Low mobile data consumption.
+- Efficient Firestore subscriptions.
+- Minimal unnecessary database writes.
+- Low battery consumption.
+- Reliable synchronization.
+
+Target near-immediate multiplayer updates under normal network conditions.
+
+Do not assume that every network operation will complete within a fixed time.
+
+Use optimistic UI updates only where they cannot compromise authoritative game state.
+
+---
+
+# 29. PROJECT FILE STRUCTURE
+
+Organize the project professionally.
+
+Suggested structure:
+
+```text
+between-us/
+  public/
+    icons/
+    manifest.json
+
+  src/
+    components/
+      ui/
+      game/
+      multiplayer/
+
+    screens/
+      SplashScreen.tsx
+      WelcomeScreen.tsx
+      ProfileScreen.tsx
+      CreateRoomScreen.tsx
+      JoinRoomScreen.tsx
+      LobbyScreen.tsx
+      GameScreen.tsx
+      ResultsScreen.tsx
+      MemoryBookScreen.tsx
+      SettingsScreen.tsx
+
+    hooks/
+      useAuth.ts
+      useRoom.ts
+      useGame.ts
+
+    services/
+      firebase.ts
+      roomService.ts
+      gameService.ts
+      memoryService.ts
+
+    data/
+      questions.ts
+
+    types/
+      game.ts
+      user.ts
+      room.ts
+
+    utils/
+      scoring.ts
+      questionSelection.ts
+
+    App.tsx
+    main.tsx
+
+  functions/
+    src/
+
+  firestore.rules
+  firestore.indexes.json
+  firebase.json
+  package.json
+  README.md
+```
+
+You may improve this architecture.
+
+Keep business logic separate from presentation components.
+
+---
+
+# 30. DEVELOPMENT EXECUTION PLAN
+
+Build the application in the following phases.
+
+## PHASE 1 — FUNCTIONAL FOUNDATION
+
+Implement:
+
+- Application layout.
+- Design system.
+- Splash screen.
+- Welcome screen.
+- User profile.
+- Navigation.
+- Firebase initialization.
+- Anonymous authentication.
+
+Deliver a working application.
+
+## PHASE 2 — MULTIPLAYER
+
+Implement:
+
+- Create Room.
+- Join Room.
+- Room codes.
+- Real-time synchronization.
+- Lobby.
+- Player readiness.
+- Reconnection.
+- Room security.
+
+Test with two independent browser sessions.
+
+## PHASE 3 — CORE GAMEPLAY
+
+Implement all five game modes.
+
+Include:
+
+- Question engine.
+- Private answers.
+- Answer reveal.
+- Round transitions.
+- Challenge timers.
+- Scoring.
+- Game completion.
+
+## PHASE 4 — RELATIONSHIP FEATURES
+
+Implement:
+
+- Memory book.
+- Relationship timeline.
+- Reunion countdown.
+- Daily question.
+
+## PHASE 5 — POLISH
+
+Implement:
+
+- Animations.
+- Sound effects.
+- Loading states.
+- Error handling.
+- Accessibility.
+- Mobile optimization.
+
+## PHASE 6 — DEPLOYMENT
+
+Prepare:
+
+- Production build.
+- Firebase Hosting.
+- PWA manifest.
+- Service worker.
+- Installable app icons.
+- Environment configuration.
+- Deployment documentation.
+
+---
+
+# 31. CRITICAL DEVELOPMENT RULES
+
+Follow these instructions strictly.
+
+1. Do not create a static mockup and describe it as a completed application.
+
+2. Do not simulate multiplayer functionality using local state.
+
+3. Both players must connect through a real backend.
+
+4. Do not use hardcoded room codes.
+
+5. Do not expose private answers before the reveal phase.
+
+6. Do not store privileged secrets in the frontend.
+
+7. Do not create buttons that have no functionality.
+
+8. Do not use placeholder questions in the final application.
+
+9. Do not advance rounds independently on each device.
+
+10. Do not award duplicate points.
+
+11. Do not reset the game when a player temporarily disconnects.
+
+12. Do not require payment or registration to play the initial version.
+
+13. Do not introduce advertisements.
+
+14. Do not implement unnecessary social networking features.
+
+15. Keep the application focused on two people.
+
+16. Prioritize stability over decorative complexity.
+
+17. Use clean, maintainable TypeScript.
+
+18. Provide meaningful error handling.
+
+19. Clearly distinguish completed functionality from unfinished functionality.
+
+20. If a feature requires external configuration, identify the exact configuration required.
+
+---
+
+# 32. ACCEPTANCE CRITERIA
+
+The application is considered functionally complete only when the following scenario works:
+
+### TEST SCENARIO
+
+Player A opens Between Us on an Android phone.
+
+Player B opens Between Us on an iPhone.
+
+Both devices are connected to different internet networks.
+
+Player A selects Create Room.
+
+The application generates a unique room code.
+
+Player A sends the code to Player B.
+
+Player B enters the code.
+
+Both players see each other in the lobby.
+
+Player A selects Balanced Mode and 20 Rounds.
+
+Both players indicate readiness.
+
+The game begins.
+
+Both phones display the same question.
+
+Player A submits an answer.
+
+Player B cannot see that answer.
+
+Player B submits an answer.
+
+Both phones reveal the answers.
+
+The players discuss their answers through their video call.
+
+The game advances to the next round.
+
+Both phones remain synchronized.
+
+Points are awarded correctly.
+
+After 20 rounds, both phones display consistent results.
+
+The players save a favorite answer to their shared memory book.
+
+Player B temporarily loses internet access.
+
+After reconnecting, Player B returns to the correct game state.
+
+The game continues without losing progress.
+
+**This entire scenario must work with real Firebase connectivity.**
+
+---
+
+# 33. FINAL DELIVERABLES
+
+Provide:
+
+1. Complete React application.
+2. Complete TypeScript source code.
+3. All five playable game modes.
+4. Minimum 320 original questions and challenges.
+5. Firebase integration.
+6. Real-time multiplayer.
+7. Firestore Security Rules.
+8. Required Cloud Functions.
+9. Shared memory book.
+10. Relationship milestones.
+11. Reunion countdown.
+12. Daily connection questions.
+13. PWA configuration.
+14. Responsive mobile design.
+15. Automated tests.
+16. Deployment instructions.
+17. Firebase setup instructions.
+18. Production build instructions.
+19. Instructions for installing the application on Android.
+20. Instructions for installing the application on iPhone.
+
+---
+
+# 34. FINAL INSTRUCTION
+
+Start building the actual application now.
+
+Prioritize the following order:
+
+**First:** Functional multiplayer connectivity.
+
+**Second:** Complete and reliable gameplay.
+
+**Third:** Security and data privacy.
+
+**Fourth:** Mobile user experience.
+
+**Fifth:** Romantic design and animations.
+
+**Sixth:** Additional relationship features.
+
+Do not sacrifice working functionality for visual appearance.
+
+Build the application incrementally, keeping it runnable after each phase.
+
+Where Google AI Studio cannot directly configure Firebase services, generate the required code and provide exact setup instructions.
+
+Do not falsely claim that external services have been configured or that deployment has been completed.
+
+The finished product should feel like a premium couples' application that two people can genuinely enjoy together, even when they are thousands of kilometers apart.
+
+**BEGIN DEVELOPMENT OF BETWEEN US.**
